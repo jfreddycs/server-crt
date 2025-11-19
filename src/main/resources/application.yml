@@ -1,0 +1,65 @@
+server:
+  port: 8443
+  ssl:
+    key-store: classpath:certificates/server.p12
+    key-store-password: serverpass
+    key-store-type: PKCS12
+    key-alias: server
+    key-password: serverpass
+    client-auth: need
+    trust-store: classpath:certificates/truststore.jks
+    trust-store-password: trustpass
+    enabled-protocols: TLSv1.3,TLSv1.2
+    ciphers: TLS_AES_256_GCM_SHA384,TLS_CHACHA20_POLY1305_SHA256,TLS_AES_128_GCM_SHA256
+  servlet:
+    context-path: /api
+  compression:
+    enabled: true
+  shutdown: graceful
+
+spring:
+  application:
+    name: certificate-server
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    date-format: com.fasterxml.jackson.databind.util.StdDateFormat
+  security:
+    user:
+      password: none
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+      base-path: /management
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+    metrics:
+      enabled: true
+    prometheus:
+      enabled: true
+  info:
+    git:
+      mode: full
+
+logging:
+  level:
+    com.example.server: INFO
+    org.springframework.security: INFO
+    org.springframework.boot.ssl: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %highlight(%-5level) [%15.15t] %cyan(%-40.40logger{39}) : %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} - %-5level [%15.15t] %-40.40logger{39} : %msg%n"
+
+info:
+  app:
+    name: "@project.name@"
+    version: "@project.version@"
+    description: "@project.description@"
+    environment: "development"
